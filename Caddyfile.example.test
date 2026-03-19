@@ -1,0 +1,30 @@
+# You may use this Caddyfile as a starting point for testing the provider like
+# so:
+#
+# ```bash
+# export SITEHOST_CLIENT_ID=<your-client-id>
+# export SITEHOST_API_KEY=<your-api-key>
+# ./caddy run --config Caddyfile.test
+# ```
+#
+# Note that there is no need to actually serve anything; we only care about
+# whether the ACME DNS-01 challenge works or not.
+
+{
+	http_port  8080
+	https_port 4343
+
+	acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
+	acme_dns sitehost {
+		api_key   {env.SITEHOST_API_KEY}
+		client_id {env.SITEHOST_CLIENT_ID}
+	}
+}
+
+# Replace `example.org` below with a domain in your SiteHost account to use for
+# testing. To test whether the 'nearest' DNS zone is used for a hostname, use a
+# setup such as `example.org` and `bar.baz.example.org` being separate DNS
+# zones.
+example.org, baz.example.org, bar.baz.example.org, foo.bar.baz.example.org {
+	respond "Hello from Caddy with SiteHost DNS!"
+}
